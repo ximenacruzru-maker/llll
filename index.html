@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Eric &amp; Ximena — un libro de amor</title>
+<script src="./ds-base.js"></script>
+<style>
+:root { --leading: 28px; --half: 14px; --edge: clamp(20px, 5vw, 56px); }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(1200px 720px at 82% -160px, color-mix(in srgb, var(--color-accent-900) 75%, transparent), transparent 60%),
+    radial-gradient(1100px 800px at -10% 100%, color-mix(in srgb, black 30%, transparent), transparent 55%),
+    var(--color-bg);
+  text-wrap: pretty;
+  overflow: hidden;
+}
+
+.stage { height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(1.5 * var(--leading)); perspective: 2600px; padding: var(--edge); box-sizing: border-box; }
+
+.book { position: relative; width: min(480px, 88vw); aspect-ratio: 3 / 4; transform-style: preserve-3d; }
+
+.page {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(560px 360px at 100% 0%, color-mix(in srgb, var(--color-accent-800) 55%, transparent), transparent 65%),
+    var(--color-neutral-800);
+  border-radius: var(--radius-lg, 16px);
+  box-shadow: var(--shadow-lg);
+  backface-visibility: hidden;
+  transform-origin: left center;
+  transform: rotateY(0deg);
+  transition: transform 1.05s cubic-bezier(.4,.05,.2,1);
+  padding: calc(2 * var(--leading)) var(--edge) calc(1.5 * var(--leading));
+  display: flex; flex-direction: column;
+  overflow: hidden;
+  cursor: pointer;
+  user-select: none;
+}
+.page::after { /* spine shadow */
+  content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+  background: linear-gradient(to right, color-mix(in srgb, black 45%, transparent), transparent 14%);
+}
+.page.flipped { transform: rotateY(-178deg); }
+
+.kicker { position: relative; display: block; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--color-accent-300); margin: 0 0 var(--half); font-feature-settings: "tnum" 1; }
+.page-title { font-family: var(--font-heading); font-weight: var(--font-heading-weight);
+  font-size: clamp(24px, 4vw, 32px); line-height: 1.15; letter-spacing: -0.01em; margin: 0 0 var(--half); color: var(--color-text); }
+.page-copy { font-size: 15px; line-height: 1.6; color: color-mix(in srgb, var(--color-text) 80%, transparent); margin: 0; max-width: 46ch; }
+
+.shots { display: grid; gap: var(--half); margin-top: var(--leading); flex: 1; min-height: 0; grid-auto-rows: minmax(0, 1fr); }
+.shots-2 { grid-template-columns: 1fr 1fr; }
+.shots-1 { grid-template-columns: 1fr; }
+.shots > div { min-height: 0; min-width: 0; overflow: hidden; display: flex; flex-direction: column; }
+.shots image-slot { display: block; width: 100%; flex: 1; min-height: 0; border-radius: var(--radius, 8px); }
+.shot-cap { font-size: 12px; color: color-mix(in srgb, var(--color-text) 60%, transparent); margin: 6px 0 0; text-align: center; }
+
+/* cover */
+.cover { padding: 0; background: #fdfcfa; background-image: url('assets/cover-chiquistriquis.png'); background-size: cover; background-position: center; justify-content: flex-end; }
+.indice { padding: 0; background: #fdfcfa; background-image: url('assets/indice.jpg'); background-size: cover; background-position: center; }
+.leeme-triste { padding: 0; background: #fdfcfa; background-image: url('assets/leeme-triste.jpg'); background-size: cover; background-position: center; }
+.leeme-sonreir { padding: 0; background: #fdfcfa; background-image: url('assets/leeme-sonreir.jpg'); background-size: cover; background-position: center; }
+.leeme-extranes { padding: 0; background: #fdfcfa; background-image: url('assets/leeme-extranes.jpg'); background-size: cover; background-position: center; }
+.leeme-abrazo { padding: 0; background: #fdfcfa; background-image: url('assets/leeme-abrazo.jpg'); background-size: cover; background-position: center; position: relative; }
+.leeme-abrazo image-slot { position: absolute !important; left: 61% !important; top: 32% !important; width: 32% !important; height: 26% !important; inset: auto !important; }
+.leeme-dormir { padding: 0; background: #fdfcfa; background-image: url('assets/leeme-dormir.jpg'); background-size: cover; background-position: center; }
+.leeme-despertar { padding: 0; background: #fdfcfa; background-image: url('assets/leeme-despertar.jpg'); background-size: cover; background-position: center; }
+.leeme-maldia { padding: 0; background: #fdfcfa; background-image: url('assets/leeme-maldia.jpg'); background-size: cover; background-position: center; }
+.cover .hint { margin: 0 0 calc(1.5 * var(--leading)); text-align: center; font-size: 12.5px; letter-spacing: 0.04em; color: color-mix(in srgb, black 55%, transparent); display: flex; align-items: center; justify-content: center; gap: 8px; }
+.cover .hint::after { content: "→"; color: #a3323a; }
+
+/* closing */
+.closing { justify-content: center; }
+.closing .page-title { font-size: clamp(26px, 4.5vw, 34px); }
+.closing .page-copy { max-width: 42ch; }
+.closing .sign { margin-top: var(--leading); font-family: var(--font-heading); font-size: 18px; color: var(--color-accent-300); }
+
+.collage-grid { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(0,1fr); gap: var(--half); flex: 1; min-height: 0; margin-top: var(--leading); }
+.collage-grid image-slot { width: 100%; height: 100%; border-radius: var(--radius, 8px); }
+
+/* nav */
+.controls { display: flex; align-items: center; gap: calc(1.5 * var(--leading)); }
+.arrow { background: transparent; border: 1px solid var(--color-neutral-600); color: var(--color-text);
+  width: 40px; height: 40px; border-radius: 50%; font-size: 18px; line-height: 1; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; transition: border-color .15s, color .15s, background .15s; }
+.arrow:hover:not(:disabled) { border-color: var(--color-accent); color: var(--color-accent-300); background: color-mix(in srgb, var(--color-accent-800) 40%, transparent); }
+.arrow:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+.arrow:disabled { opacity: 0.35; cursor: default; }
+.dots { display: flex; gap: 7px; }
+.dot { width: 6px; height: 6px; border-radius: 50%; background: var(--color-neutral-600); transition: background .2s, transform .2s; cursor: pointer; border: none; padding: 0; }
+.dot.active { background: var(--color-accent); transform: scale(1.4); }
+
+@media (max-width: 480px) {
+  .shots-2 { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="book" id="book">
+
+    <section class="page cover" data-page="0">
+      <span class="hint">Abrir</span>
+    </section>
+
+    <section class="page indice" data-page="1"></section>
+
+    <section class="page leeme-triste" data-page="2"></section>
+
+    <section class="page leeme-sonreir" data-page="3"></section>
+
+    <section class="page leeme-extranes" data-page="4"></section>
+
+    <section class="page leeme-abrazo" data-page="5">
+      <image-slot id="shot-abrazo" shape="rect" placeholder="Una foto de un abrazo"></image-slot>
+    </section>
+
+    <section class="page leeme-dormir" data-page="6"></section>
+
+    <section class="page leeme-despertar" data-page="7"></section>
+
+    <section class="page leeme-maldia" data-page="8"></section>
+
+    <section class="page" data-page="9">
+      <span class="kicker">Capítulo I — Las primeras veces</span>
+      <h2 class="page-title">Donde todo empezó</h2>
+      <p class="page-copy">El primer hola, la primera conversación de verdad, la primera vez que supe que esto era diferente. Aquí empieza nuestra historia.</p>
+      <div class="shots shots-1">
+        <div><image-slot id="shot-1a" shape="rounded" placeholder="Nuestra primera foto juntos" src="assets/photos/1a.jpeg"></image-slot></div>
+      </div>
+    </section>
+
+    <section class="page" data-page="2">
+      <span class="kicker">Capítulo II — Aventuras</span>
+      <h2 class="page-title">Todos los lugares que hemos visto</h2>
+      <p class="page-copy">Cada viaje, cada camino, cada lugar que ahora es nuestro porque fuimos juntos.</p>
+      <div class="shots shots-1">
+        <div><image-slot id="shot-2b" shape="rounded" placeholder="Otra aventura" src="assets/photos/2b.jpeg"></image-slot><p class="shot-cap">Cancún</p></div>
+      </div>
+    </section>
+
+    <section class="page" data-page="3">
+      <span class="kicker">Capítulo III — Momentos tontos</span>
+      <h2 class="page-title">Los ridículos</h2>
+      <p class="page-copy">Las caras, los chistes malos, los momentos que ninguno de los dos va a superar nunca. Estos son mis favoritos.</p>
+      <div class="shots shots-1">
+        <div><image-slot id="shot-3a" shape="rounded" placeholder="Una foto tonta" src="assets/photos/3a.jpeg"></image-slot></div>
+      </div>
+    </section>
+
+    <section class="page" data-page="4">
+      <span class="kicker">Capítulo IV — Chistes internos</span>
+      <h2 class="page-title">Solo nosotros</h2>
+      <p class="page-copy">Las cosas que solo tienen sentido para los dos — y eso es justo lo que las hace nuestras.</p>
+      <div class="shots shots-1">
+        <div><image-slot id="shot-4a" shape="rounded" placeholder="Un chiste interno, capturado" src="assets/photos/4a.jpg"></image-slot></div>
+      </div>
+    </section>
+
+    <section class="page" data-page="5">
+      <span class="kicker">Capítulo V — Momentos tranquilos</span>
+      <h2 class="page-title">Los días normales</h2>
+      <p class="page-copy">No todos los buenos recuerdos son grandes. Algunos de mis favoritos somos solo nosotros, sin hacer nada, juntos.</p>
+      <div class="shots shots-1">
+        <div><image-slot id="shot-5a" shape="rounded" placeholder="Un momento tranquilo" src="assets/photos/5a.jpg"></image-slot></div>
+      </div>
+    </section>
+
+    <section class="page" data-page="6">
+      <span class="kicker">Capítulo VI — Creciendo juntos</span>
+      <h2 class="page-title">Lo lejos que hemos llegado</h2>
+      <p class="page-copy">Cada año se ha visto un poco diferente, y cada año me ha alegrado que fuera contigo.</p>
+      <div class="shots shots-1">
+        <div><image-slot id="shot-6a" shape="rounded" placeholder="Antes" src="assets/photos/6a.jpg"></image-slot></div>
+      </div>
+    </section>
+
+    <section class="page" data-page="7">
+      <span class="kicker">Capítulo VII — Nosotros, hoy</span>
+      <h2 class="page-title">Ahora mismo</h2>
+      <p class="page-copy">Así somos, tal como estamos ahora — y no lo cambiaría por nada.</p>
+      <div class="shots shots-1">
+        <div><image-slot id="shot-7a" shape="rounded" placeholder="Una foto reciente de nosotros" src="assets/photos/7a.jpg"></image-slot></div>
+      </div>
+    </section>
+
+    <section class="page closing" data-page="8">
+      <span class="kicker">La última página</span>
+      <h2 class="page-title">Para ti</h2>
+      <p class="page-copy">Gracias por cada página de esto — las que ya escribimos y todas las que aún están en blanco. Como sea que siga esta historia, quiero que sea contigo.</p>
+      <p class="sign">Te amo. — Ximena</p>
+    </section>
+
+  </div>
+
+  <div class="controls">
+    <button class="arrow" id="prevBtn" aria-label="Página anterior">‹</button>
+    <div class="dots" id="dots"></div>
+    <button class="arrow" id="nextBtn" aria-label="Página siguiente">›</button>
+  </div>
+</div>
+
+<script src="image-slot.js"></script>
+<script>
+(() => {
+  const pages = Array.from(document.querySelectorAll('.page'));
+  const N = pages.length;
+  pages.forEach((p, i) => { p.style.zIndex = N - i; });
+  let current = 0;
+
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const dotsWrap = document.getElementById('dots');
+  dotsWrap.innerHTML = pages.map((_, i) => `<button class="dot" data-i="${i}" aria-label="Ir a la página ${i+1}"></button>`).join('');
+  const dots = Array.from(dotsWrap.children);
+
+  function update() {
+    prevBtn.disabled = current === 0;
+    nextBtn.disabled = current === N - 1;
+    dots.forEach((d, i) => d.classList.toggle('active', i === current));
+  }
+
+  function next() { if (current < N - 1) { pages[current].classList.add('flipped'); current++; update(); } }
+  function prev() { if (current > 0) { current--; pages[current].classList.remove('flipped'); update(); } }
+  function goTo(i) {
+    while (current < i) next();
+    while (current > i) prev();
+  }
+
+  pages.forEach((p, i) => {
+    p.addEventListener('click', (e) => {
+      if (e.target.closest('image-slot')) return;
+      const r = p.getBoundingClientRect();
+      const half = (e.clientX - r.left) / r.width;
+      if (half > 0.5) next(); else if (i === current) prev();
+    });
+  });
+  prevBtn.addEventListener('click', prev);
+  nextBtn.addEventListener('click', next);
+  dots.forEach((d) => d.addEventListener('click', () => goTo(+d.dataset.i)));
+  addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') next();
+    if (e.key === 'ArrowLeft') prev();
+  });
+
+  update();
+})();
+</script>
+</body>
+</html>
